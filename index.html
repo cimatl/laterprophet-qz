@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>후기예언서 강의 복습 퀴즈</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --bg-color: #ecf0f1;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .app-container {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #ddd;
+            width: 100%;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-body {
+            padding: 30px;
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            color: var(--text-color);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e3f2fd;
+            border-color: var(--secondary-color);
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--success-color);
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: var(--accent-color);
+            color: #721c24;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .feedback-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f1f2f6;
+            display: none;
+            font-size: 0.95rem;
+        }
+
+        .next-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            float: right;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background-color: #1a252f;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+        }
+
+        .restart-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 480px) {
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .app-container {
+                height: 100vh;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>후기예언서 마스터 퀴즈</h1>
+    </header>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div class="quiz-body" id="quiz-area">
+        <div class="question-number">문제 <span id="q-idx">1</span> / 20</div>
+        <div class="question-text" id="question-text">질문이 여기에 표시됩니다.</div>
+        
+        <div class="options-grid" id="options-container">
+            </div>
+
+        <div class="feedback-area" id="feedback"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">다음 문제</button>
+    </div>
+
+    <div class="result-screen" id="result-area">
+        <div class="score-circle" id="final-score">0</div>
+        <h2>퀴즈 완료!</h2>
+        <p class="result-message" id="result-message"></p>
+        <button class="restart-btn" onclick="location.reload()">다시 시작하기</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "존 콜린스에 따르면, 예언자의 주된 역할은 미래를 예측하는 것이 아니라 하나님의 말씀을 역사적 위기 속에 무엇하는 것입니까?",
+            options: ["기록하기 (Recording)", "선포하기 (Forthtelling)", "암호화하기 (Encoding)", "분석하기 (Analyzing)"],
+            answer: 1,
+            explanation: "예언자는 점쟁이가 아니라, 위기 속에서 하나님의 뜻을 '대언(Forthtelling)'하는 자들입니다."
+        },
+        {
+            question: "다음 중 '전기 예언서'에 속하지 않는 책은 무엇입니까?",
+            options: ["여호수아", "사무엘", "이사야", "열왕기"],
+            answer: 2,
+            explanation: "이사야는 후기 예언서(대예언서)에 속합니다. 전기 예언서는 여호수아, 사사기, 사무엘, 열왕기입니다."
+        },
+        {
+            question: "히브리어 '나비(Nabi)'의 의미와 가장 관련이 깊은 정의는 무엇입니까?",
+            options: ["신비한 환상을 보는 자", "부름 받은 자 / 말하는 자", "제사 의식을 집례하는 자", "미래의 날짜를 계산하는 자"],
+            answer: 1,
+            explanation: "나비(Nabi)는 '부름 받은 자' 혹은 '대신 말하는 자'라는 의미를 가집니다."
+        },
+        {
+            question: "예언자가 참여하여 하나님의 판결을 듣는 '천상 회의'를 가리키는 히브리어 용어는?",
+            options: ["루아흐 (Ruach)", "헤세드 (Hesed)", "소드 (Sod)", "카보드 (Kabod)"],
+            answer: 2,
+            explanation: "렘 23:18에 언급된 '소드(Sod)'는 예언자가 파송받기 전 참여하는 여호와의 회의입니다."
+        },
+        {
+            question: "아모스가 강조한 핵심적인 두 가지 개념은 무엇입니까?",
+            options: ["사랑과 용서", "정의(Mishpat)와 공의(Tzedakah)", "거룩과 영광", "제사와 율법"],
+            answer: 1,
+            explanation: "아모스 5:24 '오직 정의를 물 같이, 공의를 마르지 않는 강 같이 흐르게 할지어다.'"
+        },
+        {
+            question: "호세아가 하나님의 마음(Pathos)을 표현하기 위해 사용한 메타포는 무엇입니까?",
+            options: ["토기장이와 진흙", "목자와 양", "신실하지 못한 아내와의 결혼", "마른 뼈의 부활"],
+            answer: 2,
+            explanation: "호세아는 고멜과의 결혼을 통해 이스라엘의 우상숭배를 영적 간음으로 묘사했습니다."
+        },
+        {
+            question: "이사야 6장에서 예언자가 하나님을 만날 때 외친, 하나님의 속성을 나타내는 단어는?",
+            options: ["사랑 (Love)", "거룩 (Kadosh)", "능력 (Power)", "지혜 (Wisdom)"],
+            answer: 1,
+            explanation: "스랍들은 '거룩하다, 거룩하다, 거룩하다(Kadosh)'라고 외쳤습니다. 하나님은 구별된 타자이십니다."
+        },
+        {
+            question: "예레미야 7장의 '성전 설교'의 핵심 메시지는 무엇입니까?",
+            options: ["성전 건물이 이스라엘을 안전하게 지켜준다.", "더 많은 제물을 바쳐야 한다.", "성전이 있다는 거짓말을 믿지 말고 정의를 행하라.", "성전을 더 크고 화려하게 재건축하라."],
+            answer: 2,
+            explanation: "예레미야는 정의 없는 성전 숭배는 무의미하며, 성전 자체가 안전을 보장하지 않는다고 선포했습니다."
+        },
+        {
+            question: "예레미야 31장에 나타난 '새 언약'의 가장 큰 특징은 무엇입니까?",
+            options: ["돌판에 새겨진다.", "마음에 기록된다.", "왕족에게만 주어진다.", "동물 제사가 강화된다."],
+            answer: 1,
+            explanation: "새 언약은 율법이 외부(돌판)가 아닌 내부(마음)에 기록되어 하나님을 아는 지식이 내면화되는 것입니다."
+        },
+        {
+            question: "에스겔이 환상을 본 장소이자 포로들이 머물던 곳은 어디입니까?",
+            options: ["예루살렘 성전", "시내산", "바벨론 그발 강가", "애굽의 나일강"],
+            answer: 2,
+            explanation: "에스겔은 바벨론 포로지의 그발 강가에서 하나님의 영광을 보았습니다."
+        },
+        {
+            question: "에스겔 37장 '마른 뼈 환상'에서 뼈들을 살려낸 것은 무엇입니까?",
+            options: ["에스겔의 의술", "군대의 힘", "하나님의 생기(Ruach)", "백성들의 회개"],
+            answer: 2,
+            explanation: "하나님의 '생기(Ruach)'가 들어갔을 때 마른 뼈들이 큰 군대로 살아났습니다."
+        },
+        {
+            question: "포로 귀환 후, 학개 선지자가 백성들에게 질책한 내용은 무엇입니까?",
+            options: ["왜 바벨론 문화를 따르지 않느냐", "왜 성전은 황폐한데 너희는 판벽한 집에 거주하느냐", "왜 농사를 짓지 않느냐", "왜 페르시아 왕에게 반역하느냐"],
+            answer: 1,
+            explanation: "학개는 자신의 집을 짓는 것보다 무너진 성전을 재건하는 우선순위를 강조했습니다."
+        },
+        {
+            question: "스가랴 4:6에서 하나님은 재건이 무엇으로 가능하다고 말씀하셨습니까?",
+            options: ["힘과 능력으로", "막대한 재정으로", "오직 나의 영(Spirit)으로", "정치적 협상으로"],
+            answer: 2,
+            explanation: "'힘으로 되지 아니하며 능력으로 되지 아니하고 오직 나의 영으로 되느니라.'"
+        },
+        {
+            question: "구약의 마지막 예언자인 말라기는 끝에 누구를 보내리라고 약속합니까?",
+            options: ["모세", "다윗", "엘리야", "아브라함"],
+            answer: 2,
+            explanation: "말라기 4:5 '보라 여호와의 크고 두려운 날이 이르기 전에 내가 선지자 엘리야를 너희에게 보내리니'"
+        },
+        {
+            question: "8세기 예언자들(아모스, 호세아, 이사야)이 활동하던 당시의 주요 제국 위협은?",
+            options: ["이집트", "앗수르", "바벨론", "로마"],
+            answer: 1,
+            explanation: "8세기는 앗수르 제국의 팽창과 북이스라엘의 멸망(BC 722)이 배경입니다."
+        },
+        {
+            question: "예언자들이 주로 사회적 비판을 가한 대상은 누구입니까?",
+            options: ["가난한 농부들", "왕, 제사장, 재판관 등 지도층", "외국인 거주자", "어린 아이들"],
+            answer: 1,
+            explanation: "예언자들의 기소(Indictment)는 주로 구조적 불의를 행하는 지도층을 향했습니다."
+        },
+        {
+            question: "예언서에 나타난 '헤세드(Hesed)'의 의미는?",
+            options: ["엄격한 심판", "언약에 기초한 충성된 사랑", "종교적 황홀경", "미래에 대한 지식"],
+            answer: 1,
+            explanation: "헤세드는 심판 중에서도 유지되는 하나님의 변함없는 언약적 사랑을 의미합니다."
+        },
+        {
+            question: "후기 예언자들이 공통적으로 비판한 '거짓 안전'의 두 가지 축은?",
+            options: ["농업과 상업", "군사 동맹과 형식적 성전 제의", "가족과 친구", "교육과 예술"],
+            answer: 1,
+            explanation: "예언자들은 하나님 대신 군사력(왕)이나 건물(성전)을 의지하는 것을 우상숭배로 보았습니다."
+        },
+        {
+            question: "강의에서 언급된 '안식 브레이크(Sabbath Brake)'의 목적은 무엇입니까?",
+            options: ["게으름을 피우기 위해", "종교적 의무를 다하기 위해", "예언적 사역의 소진을 막고 하나님이 주인이심을 인정하기 위해", "노동을 혐오하기 때문에"],
+            answer: 2,
+            explanation: "안식은 예언적 정의 사역자가 소진되지 않고 자신이 메시아가 아님을 인정하는 보호 장치입니다."
+        },
+        {
+            question: "이 강의의 최종 형성 목표(Formation Goal)인 S5 단계의 인재상은?",
+            options: ["수동적 수용자", "비판적 관찰자", "정의의 공간을 구축하는 설계자(Architect)", "단순한 지식 전달자"],
+            answer: 2,
+            explanation: "단순한 지식 습득을 넘어, 자신의 맥락에서 정의와 자비의 공간을 만드는 설계자-청지기가 되는 것입니다."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const quizArea = document.getElementById('quiz-area');
+    const resultArea = document.getElementById('result-area');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackArea = document.getElementById('feedback');
+    const nextBtn = document.getElementById('next-btn');
+    const qIdxSpan = document.getElementById('q-idx');
+    const progressBar = document.getElementById('progress');
+
+    function loadQuestion() {
+        const currentQ = questions[currentQuestionIndex];
+        
+        // UI Reset
+        feedbackArea.style.display = 'none';
+        nextBtn.style.display = 'none';
+        optionsContainer.innerHTML = '';
+        qIdxSpan.innerText = currentQuestionIndex + 1;
+        
+        // Update Progress Bar
+        const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+        progressBar.style.width = `${progressPercent}%`;
+
+        // Set Text
+        questionText.innerText = currentQ.question;
+
+        // Create Buttons
+        currentQ.options.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = option;
+            btn.onclick = () => selectAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(selectedIndex) {
+        const currentQ = questions[currentQuestionIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        
+        // Disable all buttons
+        buttons.forEach(btn => btn.disabled = true);
+
+        // Check Answer
+        if (selectedIndex === currentQ.answer) {
+            score++;
+            buttons[selectedIndex].classList.add('correct');
+            feedbackArea.innerHTML = `<span style="color:#27ae60; font-weight:bold;">정답입니다!</span><br>${currentQ.explanation}`;
+        } else {
+            buttons[selectedIndex].classList.add('wrong');
+            buttons[currentQ.answer].classList.add('correct');
+            feedbackArea.innerHTML = `<span style="color:#e74c3c; font-weight:bold;">오답입니다.</span><br>${currentQ.explanation}`;
+        }
+
+        feedbackArea.style.display = 'block';
+        nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizArea.style.display = 'none';
+        resultArea.style.display = 'block';
+        progressBar.style.width = '100%';
+        
+        const finalScoreElement = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+        
+        finalScoreElement.innerText = score;
+        
+        let msg = "";
+        if (score === 20) msg = "완벽합니다! 7D 아키텍트 수준이군요.";
+        else if (score >= 16) msg = "훌륭합니다! 예언서의 핵심을 잘 파악하셨습니다.";
+        else if (score >= 10) msg = "수고하셨습니다. 주요 개념을 다시 한번 복습해보세요.";
+        else msg = "강의 노트를 다시 한번 정독해보시는 것을 추천합니다.";
+        
+        resultMessage.innerText = `${questions.length}문제 중 ${score} 문제를 맞추셨습니다.\n${msg}`;
+    }
+
+    // Initialize
+    loadQuestion();
+
+</script>
+
+</body>
+</html>
